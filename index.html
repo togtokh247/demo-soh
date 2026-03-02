@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>АпартМэнт</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0d9488; --teal-l: #14b8a6; --teal-d: #0f766e;
+  --gold: #f59e0b; --gold-l: #fbbf24;
+  --red: #ef4444; --red-l: #f87171;
+  --purple: #8b5cf6;
+  --bg: #070c18; --bg2: #0c1221; --bg3: #111827;
+  --card: #131e30; --card2: #1a2840;
+  --border: rgba(255,255,255,0.07);
+  --text: #e2e8f0; --muted: #64748b; --muted2: #94a3b8;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+}
+
+/* ── PHONE FRAME ── */
+.phone-frame {
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 2px #1a2840,
+    0 0 0 4px #0d1525,
+    0 40px 100px rgba(0,0,0,0.8),
+    0 0 60px rgba(13,148,136,0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+/* status bar */
+.status-bar {
+  height: 48px; flex-shrink: 0;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 28px 8px;
+  position: relative; z-index: 10;
+}
+.status-time { font-size: 15px; font-weight: 700; color: #fff; }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 13px; color: #fff; }
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px; background: #000;
+  border-radius: 0 0 20px 20px;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; animation: fadeUp .3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── LOGIN ── */
+.login-screen {
+  background: var(--bg);
+  padding: 0 28px 32px;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.login-glow {
+  position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(13,148,136,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.login-logo-wrap { text-align: center; margin-bottom: 40px; }
+.app-icon {
+  width: 72px; height: 72px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--teal-l), var(--teal-d));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; margin: 0 auto 14px;
+  box-shadow: 0 12px 40px rgba(13,148,136,0.35);
+}
+.app-name { font-family:'Syne',sans-serif; font-size: 26px; color:#fff; letter-spacing:-0.5px; }
+.app-name span { color: var(--teal-l); }
+.app-tagline { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+.login-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 24px;
+  position: relative;
+}
+.l-step { display: none; }
+.l-step.active { display: block; animation: fadeUp .25s ease; }
+
+.l-title { font-family:'Syne',sans-serif; font-size: 20px; color:#fff; margin-bottom: 6px; letter-spacing:-0.3px; }
+.l-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+
+.phone-row {
+  display: flex; align-items: center;
+  background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 14px; overflow: hidden; margin-bottom: 6px;
+  transition: border-color .2s;
+}
+.phone-row:focus-within { border-color: var(--teal-l); }
+.ph-prefix {
+  padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--muted2);
+  border-right: 1px solid var(--border); height: 52px;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: rgba(255,255,255,0.02);
+}
+.ph-input {
+  flex:1; height: 52px; padding: 0 14px;
+  background: transparent; border: none; outline: none;
+  font-family: inherit; font-size: 18px; font-weight: 700;
+  color: #fff; letter-spacing: 2px;
+}
+.ph-input::placeholder { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+
+.err-msg { font-size: 12px; color: var(--red-l); margin-bottom: 14px; display: none; }
+
+.otp-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+.otp-box {
+  width: 58px; height: 64px;
+  background: var(--bg3); border: 2px solid var(--border);
+  border-radius: 14px; font-size: 26px; font-weight: 800;
+  color: #fff; text-align: center; outline: none;
+  font-family: inherit; transition: all .15s;
+}
+.otp-box:focus { border-color: var(--teal-l); background: rgba(13,148,136,0.08); }
+.otp-box.ok { border-color: rgba(13,148,136,0.6); background: rgba(13,148,136,0.1); color: var(--teal-l); }
+.otp-box.err { border-color: var(--red); animation: shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+.timer-row { text-align:center; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.timer-link { color: var(--teal-l); font-weight: 700; cursor: pointer; }
+
+.demo-hint {
+  background: rgba(13,148,136,0.08); border: 1px solid rgba(13,148,136,0.2);
+  border-radius: 10px; padding: 10px 14px; margin-top: 14px;
+  font-size: 12px; color: var(--muted); text-align: center;
+}
+.demo-hint strong { color: var(--teal-l); font-size: 15px; letter-spacing: 4px; }
+
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.role-card {
+  padding: 18px 10px; border-radius: 16px;
+  border: 2px solid var(--border); background: var(--bg3);
+  cursor: pointer; text-align: center; transition: all .2s;
+}
+.role-card .r-icon { font-size: 28px; margin-bottom: 8px; }
+.role-card .r-name { font-size: 13px; font-weight: 700; color: #fff; }
+.role-card .r-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.role-card.sel-user { border-color: var(--teal-l); background: rgba(13,148,136,0.1); }
+.role-card.sel-admin { border-color: var(--red-l); background: rgba(239,68,68,0.08); }
+
+.big-btn {
+  width: 100%; height: 52px; border-radius: 14px;
+  background: var(--teal); color: #fff; border: none;
+  font-family: inherit; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .2s; letter-spacing: 0.2px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.big-btn:active { transform: scale(0.97); }
+.big-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.big-btn.admin-col { background: var(--red); }
+
+.back-link { text-align:center; margin-top:14px; font-size:13px; color:var(--muted); cursor:pointer; }
+.back-link span { color: var(--teal-l); font-weight: 600; }
+
+.success-wrap { text-align: center; padding: 24px 0; }
+.check-big {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(13,148,136,0.15); border: 2px solid var(--teal-l);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 18px;
+  animation: popIn .4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+.loading-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 20px; overflow: hidden; }
+.loading-fill { height: 100%; background: linear-gradient(90deg,var(--teal-d),var(--teal-l)); width:0%; transition: width 1.6s linear; }
+
+/* ── DASHBOARD SCREEN ── */
+.dash-screen {
+  background: var(--bg);
+  flex: 1; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* top header */
+.dash-header {
+  padding: 16px 22px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.dash-header-top { display: flex; justify-content: space-between; align-items: center; }
+.user-chip { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800;
+}
+.av-user { background: rgba(13,148,136,0.25); color: var(--teal-l); }
+.av-admin { background: rgba(239,68,68,0.2); color: var(--red-l); }
+.user-info .uname { font-size: 14px; font-weight: 700; color: #fff; }
+.user-info .urole { font-size: 11px; color: var(--muted); }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--card2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer; position: relative;
+}
+.icon-btn .dot { width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid var(--bg2); }
+
+.dash-tabs {
+  display: flex; gap: 4px; margin-top: 14px;
+  background: var(--bg3); border-radius: 12px; padding: 3px;
+}
+.d-tab {
+  flex: 1; padding: 8px 6px; border-radius: 9px;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  cursor: pointer; text-align: center; transition: all .2s; border: none;
+  font-family: inherit; background: transparent;
+}
+.d-tab.active-u { background: rgba(13,148,136,0.2); color: var(--teal-l); }
+.d-tab.active-a { background: rgba(239,68,68,0.2); color: var(--red-l); }
+
+/* scrollable content */
+.dash-content { flex: 1; overflow-y: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+.dash-content::-webkit-scrollbar { display: none; }
+
+.dash-page { display: none; }
+.dash-page.active { display: block; animation: fadeUp .2s ease; }
+
+/* section title */
+.sec-title { font-size: 13px; font-weight: 700; color: var(--muted2); margin-bottom: 10px; letter-spacing: 0.3px; }
+
+/* CARDS */
+.m-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px; margin-bottom: 14px;
+}
+.m-card-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.m-card-sub { font-size: 12px; color: var(--muted); }
+
+/* stat grid */
+.stat-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 12px;
+  position: relative; overflow: hidden;
+}
+.stat-box::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+}
+.sb-t::before { background: linear-gradient(90deg,var(--teal),transparent); }
+.sb-g::before { background: linear-gradient(90deg,var(--gold),transparent); }
+.sb-r::before { background: linear-gradient(90deg,var(--red),transparent); }
+.sb-p::before { background: linear-gradient(90deg,var(--purple),transparent); }
+.sb-icon { font-size: 20px; margin-bottom: 8px; }
+.sb-val { font-family:'Syne',sans-serif; font-size: 22px; font-weight: 800; color: #fff; }
+.sb-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* payment banner */
+.pay-banner {
+  background: linear-gradient(135deg, rgba(13,148,136,0.25), rgba(13,148,136,0.08));
+  border: 1px solid rgba(13,148,136,0.3);
+  border-radius: 20px; padding: 20px; margin-bottom: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.pay-amount-big { font-family:'Syne',sans-serif; font-size: 36px; font-weight: 800; color: #fff; letter-spacing: -1px; }
+.pay-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+}
+.badge-warn { background: rgba(239,68,68,0.15); color: var(--red-l); }
+.badge-ok { background: rgba(13,148,136,0.15); color: var(--teal-l); }
+
+/* quick actions */
+.quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px; }
+.q-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 4px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; cursor: pointer; transition: all .15s;
+}
+.q-btn:active { transform: scale(0.94); }
+.q-icon { font-size: 22px; }
+.q-lbl { font-size: 10px; color: var(--muted2); font-weight: 600; text-align: center; }
+
+/* list items */
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; }
+.li-icon {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.li-main { flex: 1; min-width: 0; }
+.li-title { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.li-right { text-align: right; flex-shrink: 0; }
+.li-val { font-size: 13px; font-weight: 700; }
+.li-badge { padding: 3px 8px; border-radius: 100px; font-size: 10px; font-weight: 700; display: inline-block; margin-top: 2px; }
+
+/* notif item */
+.notif-card {
+  display: flex; gap: 12px; padding: 13px;
+  background: var(--bg3); border-radius: 14px; margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+
+/* post card */
+.post-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; margin-bottom: 10px;
+}
+.post-tag { padding: 3px 9px; border-radius: 100px; font-size: 10px; font-weight: 700; display: inline-block; margin-bottom: 8px; }
+.post-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.post-body { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+.post-meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+/* write box */
+.write-area {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.write-inp {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: inherit; font-size: 13px; color: var(--text);
+  resize: none; min-height: 44px; max-height: 100px;
+}
+.write-inp::placeholder { color: var(--muted); }
+.send-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--teal); color: #fff; border: none;
+  font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* transparency rows */
+.tr-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.tr-row:last-child { border-bottom: none; }
+.tr-lbl { font-size: 13px; color: var(--muted2); display: flex; align-items: center; gap: 7px; }
+.tr-val { font-size: 13px; font-weight: 700; }
+
+/* feedback */
+.fb-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 10px;
+}
+.fb-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7px; }
+.fb-author { font-size: 13px; font-weight: 700; }
+.fb-text { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+.fb-date { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.cat-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+.cat-chip {
+  padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  background: var(--bg3); border: 1px solid var(--border); color: var(--muted);
+  cursor: pointer; transition: all .15s;
+}
+.cat-chip.sel { background: rgba(13,148,136,0.15); border-color: var(--teal-l); color: var(--teal-l); }
+
+/* OTP input area */
+.otp-input-area { margin-bottom: 14px; }
+.inp-field {
+  width: 100%; height: 52px; padding: 0 16px;
+  background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 14px; color: #fff; font-family: inherit; font-size: 15px;
+  outline: none; transition: border-color .2s; margin-bottom: 10px;
+}
+.inp-field:focus { border-color: var(--teal-l); }
+.inp-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted2); margin-bottom: 6px; display: block; }
+
+/* bar chart */
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin: 12px 0 8px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.bar-fill { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--teal-l), var(--teal-d)); min-height: 4px; }
+.bar-ml { font-size: 9px; color: var(--muted); }
+
+/* admin resident table */
+.res-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; background: var(--bg3); border-radius: 12px; margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.res-av { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+.res-info { flex: 1; min-width: 0; }
+.res-name { font-size: 13px; font-weight: 700; }
+.res-apt { font-size: 11px; color: var(--muted); }
+
+/* bottom nav */
+.bottom-nav {
+  height: 72px; flex-shrink: 0;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 8px 8px;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px; border-radius: 12px; cursor: pointer; transition: all .15s;
+  border: none; background: transparent; font-family: inherit;
+}
+.nav-btn:active { transform: scale(0.9); }
+.nav-btn .n-icon { font-size: 20px; }
+.nav-btn .n-lbl { font-size: 10px; font-weight: 600; color: var(--muted); }
+.nav-btn.active .n-lbl { color: var(--teal-l); }
+.nav-btn.active-a .n-lbl { color: var(--red-l); }
+.nav-pill {
+  width: 28px; height: 3px; border-radius: 2px; margin-top: 2px;
+  background: transparent; transition: all .2s;
+}
+.nav-btn.active .nav-pill { background: var(--teal-l); }
+.nav-btn.active-a .nav-pill { background: var(--red-l); }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- NOTCH + STATUS BAR -->
+  <div class="status-bar">
+    <div class="notch"></div>
+    <div class="status-time" id="clock">9:41</div>
+    <div class="status-icons">
+      <span>●●●</span><span>WiFi</span><span>🔋</span>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 1: PHONE LOGIN ══ -->
+  <div class="screen login-screen active" id="scr-login">
+    <div class="login-glow"></div>
+    <div class="login-logo-wrap">
+      <div class="app-icon">🏢</div>
+      <div class="app-name">Апарт<span>Мэнт</span></div>
+      <div class="app-tagline">Орон сууцны удирдлага</div>
+    </div>
+
+    <div class="login-card">
+      <!-- step 1 phone -->
+      <div class="l-step active" id="ls-phone">
+        <div class="l-title">Нэвтрэх</div>
+        <div class="l-sub">Утасны дугаараа оруулна уу</div>
+        <div class="phone-row">
+          <div class="ph-prefix">🇲🇳 +976</div>
+          <input class="ph-input" id="ph-inp" type="tel" maxlength="9" placeholder="9911 2233" oninput="fmtPhone(this)">
+        </div>
+        <div class="err-msg" id="ph-err">⚠️ 8 оронтой дугаар оруулна уу</div>
+        <button class="big-btn" onclick="doSendOTP()">Код авах →</button>
+      </div>
+
+      <!-- step 2 otp -->
+      <div class="l-step" id="ls-otp">
+        <div class="l-title">Код оруулах</div>
+        <div class="l-sub">+976 <strong id="ph-show" style="color:#fff"></strong> дугаарт код илгээлээ</div>
+        <div class="otp-row">
+          <input class="otp-box" id="o1" type="tel" maxlength="1" oninput="oi(this,null,'o2')">
+          <input class="otp-box" id="o2" type="tel" maxlength="1" oninput="oi(this,'o1','o3')">
+          <input class="otp-box" id="o3" type="tel" maxlength="1" oninput="oi(this,'o2','o4')">
+          <input class="otp-box" id="o4" type="tel" maxlength="1" oninput="oi(this,'o3',null)">
+        </div>
+        <div class="err-msg" id="otp-err" style="text-align:center">⚠️ Код буруу байна</div>
+        <div class="timer-row">Дахин авах: <span class="timer-link" id="tmr">00:59</span></div>
+        <button class="big-btn" onclick="doVerify()">Баталгаажуулах ✓</button>
+        <div class="back-link" onclick="goLStep('ls-phone')">← <span>Дугаар өөрчлөх</span></div>
+        <div class="demo-hint">Demo код: <strong>1234</strong></div>
+      </div>
+
+      <!-- step 3 role -->
+      <div class="l-step" id="ls-role">
+        <div class="l-title">Нэвтрэх эрх</div>
+        <div class="l-sub">Та хэрхэн нэвтрэх вэ?</div>
+        <div class="role-grid">
+          <div class="role-card" id="rc-user" onclick="selRole('user')">
+            <div class="r-icon">🏠</div>
+            <div class="r-name">Оршин суугч</div>
+            <div class="r-desc">Байрны хэрэглэгч</div>
+          </div>
+          <div class="role-card" id="rc-admin" onclick="selRole('admin')">
+            <div class="r-icon">⚙️</div>
+            <div class="r-name">Захиргаа</div>
+            <div class="r-desc">Удирдлага</div>
+          </div>
+        </div>
+        <button class="big-btn" id="enter-btn" disabled onclick="doEnter()">Нэвтрэх →</button>
+      </div>
+
+      <!-- step 4 success -->
+      <div class="l-step" id="ls-ok">
+        <div class="success-wrap">
+          <div class="check-big">✓</div>
+          <div style="font-family:'Syne',sans-serif;font-size:20px;color:#fff">Амжилттай!</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">Нэвтэрч байна...</div>
+          <div class="loading-bar"><div class="loading-fill" id="lfill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2: DASHBOARD ══ -->
+  <div class="screen dash-screen" id="scr-dash">
+    <div class="dash-header">
+      <div class="dash-header-top">
+        <div class="user-chip">
+          <div class="avatar" id="d-avatar">Д</div>
+          <div class="user-info">
+            <div class="uname" id="d-uname">Дорж Батбаяр</div>
+            <div class="urole" id="d-urole">302-р өрөө · Оршин суугч</div>
+          </div>
+        </div>
+        <div class="icon-btn">🔔<div class="dot"></div></div>
+      </div>
+      <div class="dash-tabs" id="dash-tabs"></div>
+    </div>
+
+    <div class="dash-content" id="dash-content"></div>
+
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+
+<script>
+// ── CLOCK ──
+function tick() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+}
+tick(); setInterval(tick, 30000);
+
+// ── LOGIN ──
+let tmrInt = null, chosenRole = null;
+
+function fmtPhone(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,8);
+  el.value = v.length > 4 ? v.slice(0,4)+' '+v.slice(4) : v;
+  document.getElementById('ph-err').style.display='none';
+}
+
+function doSendOTP() {
+  const raw = document.getElementById('ph-inp').value.replace(/\s/g,'');
+  if (raw.length < 8) { document.getElementById('ph-err').style.display='block'; return; }
+  document.getElementById('ph-show').textContent = raw.slice(0,4)+' '+raw.slice(4);
+  goLStep('ls-otp');
+  document.getElementById('o1').focus();
+  startTmr(59);
+}
+
+function oi(el, prev, next) {
+  el.value = el.value.replace(/\D/g,'');
+  if (el.value) {
+    el.classList.add('ok');
+    if (next) document.getElementById(next).focus();
+    else setTimeout(doVerify, 200);
+  } else {
+    el.classList.remove('ok');
+    if (prev) document.getElementById(prev).focus();
+  }
+}
+
+function doVerify() {
+  const code = ['o1','o2','o3','o4'].map(id=>document.getElementById(id).value).join('');
+  if (code === '1234') {
+    document.getElementById('otp-err').style.display='none';
+    clearInterval(tmrInt);
+    goLStep('ls-role');
+  } else {
+    document.getElementById('otp-err').style.display='block';
+    ['o1','o2','o3','o4'].forEach(id=>{
+      const e=document.getElementById(id);
+      e.classList.remove('ok'); e.classList.add('err');
+      e.value='';
+      setTimeout(()=>e.classList.remove('err'),400);
+    });
+    document.getElementById('o1').focus();
+  }
+}
+
+function selRole(r) {
+  chosenRole = r;
+  document.getElementById('rc-user').className = 'role-card'+(r==='user'?' sel-user':'');
+  document.getElementById('rc-admin').className = 'role-card'+(r==='admin'?' sel-admin':'');
+  const btn = document.getElementById('enter-btn');
+  btn.disabled = false;
+  btn.className = 'big-btn'+(r==='admin'?' admin-col':'');
+}
+
+function doEnter() {
+  if (!chosenRole) return;
+  goLStep('ls-ok');
+  setTimeout(()=>document.getElementById('lfill').style.width='100%', 50);
+  setTimeout(()=>{
+    document.getElementById('scr-login').classList.remove('active');
+    initDash(chosenRole);
+    document.getElementById('scr-dash').classList.add('active');
+  }, 1800);
+}
+
+function startTmr(s) {
+  clearInterval(tmrInt);
+  const el = document.getElementById('tmr');
+  el.style.color='var(--muted)'; el.onclick=null;
+  tmrInt = setInterval(()=>{
+    s--;
+    el.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    if (s<=0) {
+      clearInterval(tmrInt);
+      el.textContent='Дахин авах'; el.style.color='var(--teal-l)';
+      el.onclick=()=>{['o1','o2','o3','o4'].forEach(id=>{const e=document.getElementById(id);e.value='';e.classList.remove('ok');});document.getElementById('o1').focus();startTmr(59);};
+    }
+  },1000);
+}
+
+function goLStep(id) {
+  document.querySelectorAll('.l-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── DASHBOARD ──
+let role='user', curTab=0;
+
+const userTabs = ['Нүүр','Төлбөр','Зарлал','Хэмнэлт','Санал'];
+const adminTabs = ['Нүүр','Оршин','Мэдэгдэл','Санхүү','Санал'];
+
+function initDash(r) {
+  role = r;
+  const av = document.getElementById('d-avatar');
+  if (r==='admin') {
+    av.className='avatar av-admin'; av.textContent='А';
+    document.getElementById('d-uname').textContent='Админ Жаргал';
+    document.getElementById('d-urole').textContent='Захиргааны ажилтан';
+  } else {
+    av.className='avatar av-user'; av.textContent='Д';
+  }
+  renderTabs(0);
+  renderBottomNav(0);
+  renderDashPage(0);
+}
+
+function renderTabs(active) {
+  const tabs = role==='user' ? userTabs : adminTabs;
+  const el = document.getElementById('dash-tabs');
+  el.innerHTML = tabs.map((t,i)=>`
+    <button class="d-tab ${i===active?(role==='admin'?'active-a':'active-u'):''}" onclick="switchTab(${i})">${t}</button>
+  `).join('');
+}
+
+function renderBottomNav(active) {
+  const icons = role==='user'
+    ? [['🏠','Нүүр'],['💳','Төлбөр'],['📢','Зарлал'],['🔍','Ил тод'],['💬','Санал']]
+    : [['📊','Нүүр'],['👥','Оршин'],['🔔','Мэдэгдэл'],['💰','Санхүү'],['💬','Санал']];
+  const el = document.getElementById('bottom-nav');
+  el.innerHTML = icons.map(([ic,lb],i)=>`
+    <button class="nav-btn ${i===active?(role==='admin'?'active-a':'active'):''}" onclick="switchTab(${i})">
+      <span class="n-icon">${ic}</span>
+      <span class="n-lbl">${lb}</span>
+      <div class="nav-pill"></div>
+    </button>
+  `).join('');
+}
+
+function switchTab(i) {
+  curTab = i;
+  renderTabs(i);
+  renderBottomNav(i);
+  renderDashPage(i);
+  document.getElementById('dash-content').scrollTop = 0;
+}
+
+function renderDashPage(i) {
+  const c = document.getElementById('dash-content');
+  if (role==='user') {
+    switch(i) {
+      case 0: c.innerHTML = userHome(); break;
+      case 1: c.innerHTML = userPayment(); break;
+      case 2: c.innerHTML = userPosts(); break;
+      case 3: c.innerHTML = userTransparency(); break;
+      case 4: c.innerHTML = userFeedback(); break;
+    }
+  } else {
+    switch(i) {
+      case 0: c.innerHTML = adminHome(); break;
+      case 1: c.innerHTML = adminResidents(); break;
+      case 2: c.innerHTML = adminNotif(); break;
+      case 3: c.innerHTML = adminFinance(); break;
+      case 4: c.innerHTML = adminFeedback(); break;
+    }
+  }
+}
+
+// ── USER PAGES ──
+
+function userHome() { return `
+<div class="pay-banner">
+  <div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:4px">3-р САРЫН ТӨЛБӨР</div>
+    <div class="pay-amount-big">₮85,000</div>
+    <span class="pay-badge badge-warn">⏰ 3-р сарын 20 дуусна</span>
+  </div>
+  <button onclick="switchTab(1)" style="width:100%;padding:13px;background:#fff;color:var(--teal-d);border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">💳 Одоо төлөх</button>
+</div>
+
+<div class="stat-2">
+  <div class="stat-box sb-t">
+    <div class="sb-icon">🏠</div>
+    <div class="sb-val">302</div>
+    <div class="sb-lbl">Өрөөний дугаар</div>
+  </div>
+  <div class="stat-box sb-g">
+    <div class="sb-icon">📋</div>
+    <div class="sb-val">12</div>
+    <div class="sb-lbl">Зарлал</div>
+  </div>
+</div>
+
+<div class="quick-grid">
+  <div class="q-btn" onclick="switchTab(1)"><div class="q-icon">💳</div><div class="q-lbl">Төлбөр</div></div>
+  <div class="q-btn" onclick="switchTab(2)"><div class="q-icon">📢</div><div class="q-lbl">Зарлал</div></div>
+  <div class="q-btn" onclick="switchTab(3)"><div class="q-icon">🔍</div><div class="q-lbl">Ил тод</div></div>
+  <div class="q-btn" onclick="switchTab(4)"><div class="q-icon">💬</div><div class="q-lbl">Санал</div></div>
+</div>
+
+<div class="m-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+    <div class="m-card-title">Сүүлийн зарлалууд</div>
+    <span onclick="switchTab(2)" style="font-size:12px;color:var(--teal-l);font-weight:700;cursor:pointer">Бүгд →</span>
+  </div>
+  ${[
+    {tag:'🚨',tagC:'#f87171',tagBg:'rgba(239,68,68,0.12)',t:'Усны хангамж тасрана',d:'3-р сар 15 · 10:00–12:00'},
+    {tag:'📢',tagC:'var(--teal-l)',tagBg:'rgba(13,148,136,0.1)',t:'Даваа гараг цэвэрлэгээ',d:'3-р сар 18'},
+    {tag:'🏢',tagC:'var(--purple)',tagBg:'rgba(139,92,246,0.12)',t:'Хүүхдийн талбай нээлттэй',d:'3-р сар 10'},
+  ].map(n=>`
+    <div class="list-item">
+      <div class="li-icon" style="background:${n.tagBg};font-size:18px">${n.tag}</div>
+      <div class="li-main"><div class="li-title">${n.t}</div><div class="li-sub">${n.d}</div></div>
+    </div>
+  `).join('')}
+</div>
+
+<div class="m-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+    <div class="m-card-title">Төлбөрийн түүх</div>
+    <span style="font-size:12px;color:var(--teal-l);font-weight:700;cursor:pointer">Бүгд →</span>
+  </div>
+  ${[
+    {m:'2024-02',s:'Төлсөн',c:'var(--teal-l)',bg:'rgba(13,148,136,0.1)'},
+    {m:'2024-01',s:'Төлсөн',c:'var(--teal-l)',bg:'rgba(13,148,136,0.1)'},
+    {m:'2023-12',s:'Хоцорсон',c:'var(--red-l)',bg:'rgba(239,68,68,0.1)'},
+  ].map(p=>`
+    <div class="list-item">
+      <div class="li-icon" style="background:${p.bg}">💰</div>
+      <div class="li-main"><div class="li-title">${p.m}</div></div>
+      <div class="li-right">
+        <div class="li-val">₮85,000</div>
+        <div class="li-badge" style="background:${p.bg};color:${p.c}">${p.s}</div>
+      </div>
+    </div>
+  `).join('')}
+</div>`; }
+
+function userPayment() { return `
+<div class="m-card" style="text-align:center;padding:22px 16px">
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">3-р САРЫН НИЙТ ДҮН</div>
+  <div style="font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:#fff;letter-spacing:-2px">₮85,000</div>
+  <span class="pay-badge badge-warn" style="margin-top:10px;display:inline-flex">⏰ 2024-03-20 дуусна</span>
+</div>
+
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Задаргаа</div>
+  ${[['🏠 Байрны түрээс','₮70,000'],['💧 Нийтийн зардал','₮10,000'],['🛗 Лифт','₮5,000']].map(([l,v])=>`
+    <div class="tr-row"><span class="tr-lbl">${l}</span><span class="tr-val">${v}</span></div>
+  `).join('')}
+  <div style="border-top:2px solid var(--teal-d);margin-top:8px;padding-top:12px;display:flex;justify-content:space-between">
+    <span style="font-weight:700">Нийт</span>
+    <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--teal-l)">₮85,000</span>
+  </div>
+</div>
+
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Төлбөрийн арга</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+    ${[['📱','QPay'],['🏦','Банк'],['💵','Бэлэн']].map(([ic,lb],i)=>`
+      <div onclick="selPay(this)" style="padding:12px 6px;border:1.5px solid ${i===0?'var(--teal-l)':'var(--border)'};background:${i===0?'rgba(13,148,136,0.12)':'transparent'};border-radius:12px;text-align:center;cursor:pointer;transition:all .2s">
+        <div style="font-size:20px">${ic}</div>
+        <div style="font-size:11px;font-weight:700;color:${i===0?'var(--teal-l)':'var(--muted)'};margin-top:4px">${lb}</div>
+      </div>
+    `).join('')}
+  </div>
+  <button class="big-btn" onclick="this.textContent='✓ Амжилттай!'">💳 Төлбөр хийх</button>
+</div>`; }
+
+function userPosts() { return `
+<div class="write-area">
+  <textarea class="write-inp" placeholder="Зарлал бичих..."></textarea>
+  <button class="send-btn">↑</button>
+</div>
+${[
+  {tag:'🚨 Яаралтай',tc:'#f87171',tb:'rgba(239,68,68,0.12)',t:'Усны хангамж тасрана',b:'3-р сарын 15-нд 10:00–12:00 цагт усны засварын ажил хийгдэнэ.',d:'3-р сар 12 · Захиргаа'},
+  {tag:'📢 Мэдэгдэл',tc:'var(--teal-l)',tb:'rgba(13,148,136,0.1)',t:'Даваа гараг цэвэрлэгээ хийгдэнэ',b:'Гадна талбайн цэвэрлэгээний улмаас тээврийн хэрэгслийг зогсоолоос зайлуулна уу.',d:'3-р сар 10 · Захиргаа'},
+  {tag:'👤 Хэрэглэгч',tc:'var(--gold-l)',tb:'rgba(251,191,36,0.1)',t:'Тавилга зарна — 3-р давхар',b:'Гал тогооны тавилга шинэ байдлаар зарна. Утас: 9911-2233',d:'3-р сар 7 · Дорж Б.'},
+].map(p=>`
+  <div class="post-card">
+    <span class="post-tag" style="background:${p.tb};color:${p.tc}">${p.tag}</span>
+    <div class="post-title">${p.t}</div>
+    <div class="post-body">${p.b}</div>
+    <div class="post-meta">${p.d}</div>
+  </div>
+`).join('')}`; }
+
+function userTransparency() { return `
+<div class="stat-2" style="margin-bottom:14px">
+  <div class="stat-box sb-t"><div class="sb-icon">💰</div><div class="sb-val" style="font-size:18px">₮4.25M</div><div class="sb-lbl">Орлого</div></div>
+  <div class="stat-box sb-r"><div class="sb-icon">📤</div><div class="sb-val" style="font-size:18px">₮1.54M</div><div class="sb-lbl">Зарлага</div></div>
+</div>
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">3-р сарын зарлага</div>
+  ${[['⚡ Цахилгаан','₮820,000','var(--gold)'],['💧 Ус','₮340,000','#38bdf8'],['🧹 Цэвэрлэгээ','₮200,000','var(--teal-l)'],['🔧 Засвар','₮180,000','var(--purple)']].map(([l,v,c])=>`
+    <div class="tr-row"><span class="tr-lbl">${l}</span><span class="tr-val" style="color:var(--red-l)">${v}</span></div>
+  `).join('')}
+  <div style="border-top:1px solid var(--teal-d);margin-top:10px;padding-top:12px;display:flex;justify-content:space-between">
+    <span style="font-weight:700">Үлдэгдэл</span>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--teal-l)">₮2.71M</span>
+  </div>
+</div>`; }
+
+function userFeedback() { return `
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Санал илгээх</div>
+  <div class="cat-chips">
+    ${['🔧 Засвар','🔊 Дуу чимээ','🧹 Цэвэрлэгээ','💡 Санал'].map((c,i)=>`
+      <div class="cat-chip ${i===0?'sel':''}" onclick="this.classList.toggle('sel')">${c}</div>
+    `).join('')}
+  </div>
+  <textarea class="inp-field" style="height:90px;resize:none;padding:12px" placeholder="Тайлбараа бичнэ үү..."></textarea>
+  <button class="big-btn">📤 Илгээх</button>
+</div>
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Миний хүсэлтүүд</div>
+  ${[
+    {c:'🔧 Засвар',s:'Хянагдаж байна',sc:'var(--gold-l)',sb:'rgba(245,158,11,0.1)',t:'Угаалтуур гоожиж байна',d:'2024-03-10'},
+    {c:'🔊 Дуу чимээ',s:'Шийдэгдсэн',sc:'var(--teal-l)',sb:'rgba(13,148,136,0.1)',t:'Дээд давхраас чанга дуу гарч байна',d:'2024-03-01'},
+  ].map(f=>`
+    <div class="fb-card">
+      <div class="fb-row">
+        <span style="font-size:11px;color:var(--muted2);font-weight:600">${f.c}</span>
+        <span class="li-badge" style="background:${f.sb};color:${f.sc}">${f.s}</span>
+      </div>
+      <div class="fb-text">${f.t}</div>
+      <div class="fb-date">${f.d}</div>
+    </div>
+  `).join('')}
+</div>`; }
+
+// ── ADMIN PAGES ──
+
+function adminHome() { return `
+<div class="stat-2">
+  <div class="stat-box sb-t"><div class="sb-icon">👥</div><div class="sb-val">247</div><div class="sb-lbl">Оршин суугч</div></div>
+  <div class="stat-box sb-g"><div class="sb-icon">💰</div><div class="sb-val" style="font-size:18px">₮4.25M</div><div class="sb-lbl">Орлого</div></div>
+  <div class="stat-box sb-r"><div class="sb-icon">⚠️</div><div class="sb-val">18</div><div class="sb-lbl">Хоцорсон</div></div>
+  <div class="stat-box sb-p"><div class="sb-icon">💬</div><div class="sb-val">5</div><div class="sb-lbl">Хүсэлт</div></div>
+</div>
+
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:10px">Сарын орлого</div>
+  <div class="bars">
+    ${[55,70,62,85,80,88,72,90,75,84,88,94].map((h,i)=>`
+      <div class="bar-col">
+        <div class="bar-fill" style="height:${h}%;${i===2?'background:linear-gradient(180deg,var(--gold-l),var(--gold))':''}"></div>
+        <div class="bar-ml">${i+1}</div>
+      </div>`).join('')}
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+    <span>Нийт: ₮48.2M</span><span style="color:var(--teal-l)">↑ 12%</span>
+  </div>
+</div>
+
+<div class="m-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+    <div class="m-card-title">Хоцорсон төлбөр</div>
+    <span onclick="switchTab(1)" style="font-size:12px;color:var(--red-l);font-weight:700;cursor:pointer">18 хүн →</span>
+  </div>
+  ${[{n:'Нарантуяа Г.',a:'501'},{n:'Мөнхбат Д.',a:'214'},{n:'Отгонбаяр С.',a:'108'}].map(r=>`
+    <div class="res-item">
+      <div class="res-av" style="background:rgba(239,68,68,0.15);color:var(--red-l)">${r.n[0]}</div>
+      <div class="res-info"><div class="res-name">${r.n}</div><div class="res-apt">${r.a}-р өрөө</div></div>
+      <span class="li-badge" style="background:rgba(239,68,68,0.12);color:var(--red-l)">Хоцорсон</span>
+    </div>
+  `).join('')}
+</div>
+
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Шуурхай мэдэгдэл</div>
+  <select class="inp-field" style="margin-bottom:8px">
+    <option>Бүх оршин суугч</option>
+    <option>Хоцорсон төлбөртэй</option>
+  </select>
+  <textarea class="inp-field" style="height:70px;resize:none;padding:12px" placeholder="Мэдэгдлийн агуулга..."></textarea>
+  <button class="big-btn admin-col">🔔 Мэдэгдэл явуулах</button>
+</div>`; }
+
+function adminResidents() { return `
+<div style="margin-bottom:12px">
+  <input type="text" placeholder="🔍 Нэр, өрөөний дугаар..." class="inp-field" style="margin-bottom:0">
+</div>
+${[
+  {n:'Дорж Батбаяр',a:'302',t:'Эзэмшигч',s:'Төлсөн',sc:'var(--teal-l)',sb:'rgba(13,148,136,0.1)'},
+  {n:'Нарантуяа Ган',a:'501',t:'Түрээслэгч',s:'Хоцорсон',sc:'var(--red-l)',sb:'rgba(239,68,68,0.1)'},
+  {n:'Болормаа Сүх',a:'412',t:'Эзэмшигч',s:'Төлсөн',sc:'var(--teal-l)',sb:'rgba(13,148,136,0.1)'},
+  {n:'Мөнхбат Дорж',a:'214',t:'Түрээслэгч',s:'Хоцорсон',sc:'var(--red-l)',sb:'rgba(239,68,68,0.1)'},
+  {n:'Отгонбаяр Сүх',a:'108',t:'Эзэмшигч',s:'Хүлээгдэж буй',sc:'var(--gold-l)',sb:'rgba(245,158,11,0.1)'},
+  {n:'Энхбаяр Ням',a:'607',t:'Түрээслэгч',s:'Төлсөн',sc:'var(--teal-l)',sb:'rgba(13,148,136,0.1)'},
+].map(r=>`
+  <div class="res-item">
+    <div class="res-av" style="background:rgba(13,148,136,0.15);color:var(--teal-l)">${r.n[0]}</div>
+    <div class="res-info"><div class="res-name">${r.n}</div><div class="res-apt">${r.a}-р өрөө · ${r.t}</div></div>
+    <span class="li-badge" style="background:${r.sb};color:${r.sc}">${r.s}</span>
+  </div>
+`).join('')}`; }
+
+function adminNotif() { return `
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:14px">Шинэ мэдэгдэл</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+    <div onclick="selNotifType(this,'urgent')" style="padding:12px;border:2px solid var(--red);background:rgba(239,68,68,0.1);border-radius:12px;cursor:pointer;text-align:center">
+      <div style="font-size:20px">🚨</div><div style="font-size:12px;font-weight:700;color:var(--red-l);margin-top:4px">Яаралтай</div>
+    </div>
+    <div onclick="selNotifType(this,'normal')" style="padding:12px;border:2px solid var(--border);border-radius:12px;cursor:pointer;text-align:center">
+      <div style="font-size:20px">📢</div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:4px">Энгийн</div>
+    </div>
+  </div>
+  <label class="inp-label">ХҮЛЭЭН АВАГЧ</label>
+  <select class="inp-field">
+    <option>✅ Бүх оршин суугч (247)</option>
+    <option>⚠️ Хоцорсон төлбөртэй (18)</option>
+    <option>🏢 Тодорхой давхар</option>
+  </select>
+  <label class="inp-label">ГАРЧИГ</label>
+  <input type="text" class="inp-field" placeholder="Мэдэгдлийн гарчиг...">
+  <label class="inp-label">АГУУЛГА</label>
+  <textarea class="inp-field" style="height:80px;resize:none;padding:12px" placeholder="Дэлгэрэнгүй..."></textarea>
+  <button class="big-btn admin-col">🔔 Явуулах</button>
+</div>
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Сүүлийн мэдэгдлүүд</div>
+  ${[
+    {ic:'🚨',t:'Усны хангамж тасрана',to:'Бүх суугч',d:'3-р сар 12'},
+    {ic:'📢',t:'Цэвэрлэгээний мэдэгдэл',to:'Бүх суугч',d:'3-р сар 10'},
+    {ic:'⚠️',t:'Төлбөрийн сануулга',to:'18 оршин суугч',d:'3-р сар 8'},
+  ].map(n=>`
+    <div class="notif-card">
+      <div style="font-size:20px">${n.ic}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700">${n.t}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${n.to} · ${n.d}</div></div>
+    </div>
+  `).join('')}
+</div>`; }
+
+function adminFinance() { return `
+<div class="stat-2">
+  <div class="stat-box sb-t"><div class="sb-icon">💰</div><div class="sb-val" style="font-size:17px">₮4.25M</div><div class="sb-lbl">Орлого</div></div>
+  <div class="stat-box sb-r"><div class="sb-icon">📤</div><div class="sb-val" style="font-size:17px">₮1.54M</div><div class="sb-lbl">Зарлага</div></div>
+</div>
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">Зарлага бүртгэх</div>
+  <label class="inp-label">АНГИЛАЛ</label>
+  <select class="inp-field">
+    <option>⚡ Цахилгаан</option><option>💧 Ус</option><option>🧹 Цэвэрлэгээ</option><option>🔧 Засвар</option>
+  </select>
+  <label class="inp-label">ДҮН (₮)</label>
+  <input type="number" class="inp-field" placeholder="0">
+  <label class="inp-label">ТАЙЛБАР</label>
+  <textarea class="inp-field" style="height:60px;resize:none;padding:12px" placeholder="Тайлбар..."></textarea>
+  <button class="big-btn">+ Бүртгэх</button>
+</div>
+<div class="m-card">
+  <div class="m-card-title" style="margin-bottom:12px">3-р сарын зарлага</div>
+  ${[['⚡ Цахилгаан','₮820,000'],['💧 Ус','₮340,000'],['🧹 Цэвэрлэгээ','₮200,000'],['🔧 Засвар','₮180,000']].map(([l,v])=>`
+    <div class="tr-row"><span class="tr-lbl">${l}</span><span class="tr-val" style="color:var(--red-l)">${v}</span></div>
+  `).join('')}
+  <div style="border-top:1px solid var(--teal-d);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between">
+    <span style="font-weight:700">Үлдэгдэл</span>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--teal-l)">₮2.71M</span>
+  </div>
+</div>`; }
+
+function adminFeedback() { return `
+<div class="m-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+    <div class="m-card-title">Шийдвэрлэгдэх (5)</div>
+    <span style="font-size:11px;color:var(--red-l);font-weight:700">5 шинэ</span>
+  </div>
+  ${[
+    {n:'Дорж Батбаяр',a:'302',c:'🔧 Засвар',t:'Угаалтуур гоожиж байна, яаралтай засах хэрэгтэй.',d:'3-р сар 10'},
+    {n:'Энхбаяр Ням',a:'501',c:'🔊 Дуу чимээ',t:'Шөнийн 23 цагаас хойш дээд давхраас чанга дуу.',d:'3-р сар 9'},
+    {n:'Болормаа С.',a:'412',c:'💡 Санал',t:'Гэрэлтүүлэг шинэчлэх саналтай байна.',d:'3-р сар 8'},
+    {n:'Мөнхбат Д.',a:'214',c:'🔧 Засвар',t:'Хаалга онгойхгүй болсон.',d:'3-р сар 7'},
+  ].map(f=>`
+    <div class="fb-card">
+      <div class="fb-row">
+        <div><div class="fb-author">${f.n} <span style="font-weight:400;color:var(--muted)">· ${f.a}</span></div><div style="font-size:10px;color:var(--muted)">${f.d}</div></div>
+        <span class="li-badge" style="background:rgba(245,158,11,0.1);color:var(--gold-l)">Хүлээгдэж байна</span>
+      </div>
+      <div class="fb-text">${f.t}</div>
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:100px;background:var(--bg2);color:var(--muted2)">${f.c}</span>
+        <span onclick="this.style.background='rgba(13,148,136,0.15)';this.style.color='var(--teal-l)'" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;background:rgba(13,148,136,0.08);color:var(--teal-l);border:1px solid rgba(13,148,136,0.25);cursor:pointer">✓ Шийдсэн</span>
+      </div>
+    </div>
+  `).join('')}
+</div>`; }
+
+function selPay(el) {
+  el.parentElement.querySelectorAll('div').forEach(d=>{
+    d.style.borderColor='var(--border)';d.style.background='transparent';
+    d.querySelector('div:last-child').style.color='var(--muted)';
+  });
+  el.style.borderColor='var(--teal-l)';el.style.background='rgba(13,148,136,0.12)';
+  el.querySelector('div:last-child').style.color='var(--teal-l)';
+}
+function selNotifType(el, type) {
+  el.parentElement.querySelectorAll('div').forEach(d=>{d.style.borderColor='var(--border)';d.style.background='transparent';d.querySelector('div:last-child').style.color='var(--muted)';});
+  if(type==='urgent'){el.style.borderColor='var(--red)';el.style.background='rgba(239,68,68,0.1)';el.querySelector('div:last-child').style.color='var(--red-l)';}
+  else{el.style.borderColor='var(--teal-l)';el.style.background='rgba(13,148,136,0.1)';el.querySelector('div:last-child').style.color='var(--teal-l)';}
+}
+</script>
+</body>
+</html>
